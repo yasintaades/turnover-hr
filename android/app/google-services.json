@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "29528108782",
+    "project_id": "retain-hr-yasinta",
+    "storage_bucket": "retain-hr-yasinta.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:29528108782:android:daff1f21a09b32171e8dff",
+        "android_client_info": {
+          "package_name": "com.pemob.hris.retain_hr"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7MHOsAUqpuEHFLgKBcsqIW-fM943mqIk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

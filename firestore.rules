@@ -1,0 +1,241 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — RetainHR
+// ===============================================================
+//
+// Collection: users
+// Document ID: {uid} (Firebase Auth UID)
+// Fields:
+//   - uid: string (required, immutable, must equal document ID & request.auth.uid)
+//   - name: string (required, 1..100 chars)
+//   - email: string (required, valid email, <= 254 chars)
+//   - role: string (required, immutable, 'HR Analytics Manager' on create)
+//   - emailVerified: bool (required)
+//   - photoUrl: string | null (optional/nullable, valid http(s) URL, <= 2048 chars)
+//   - fcmToken: string | null (optional/nullable, <= 512 chars)
+//   - lastLoginAt: timestamp (required, server timestamp)
+//
+// Collection: notifications
+// Document ID: {notifId} (auto-generated)
+// Fields:
+//   - title: string (required, 1..160 chars)
+//   - body: string (required, 0..2000 chars)
+//   - type: string (required, enum: 'turnover_alert' | 'auth_email' | 'fcm_push' | 'system')
+//   - isRead: bool (required, false on create, sole mutable field on update)
+//   - recipientEmail: string | null (optional/nullable, valid email, <= 254 chars)
+//   - createdAt: string (required, ISO-8601 format, <= 40 chars, immutable)
+//
+// Collection: retention_logs
+// Document ID: {logId} (auto-generated)
+// Fields:
+//   - employeeName: string (required, 1..120 chars)
+//   - department: string (required, 1..80 chars)
+//   - actionType: string (required, 1..80 chars)
+//   - note: string (required, 1..2000 chars)
+//   - createdBy: string (required, 1..120 chars)
+//   - createdAt: string (required, ISO-8601 format, <= 40 chars)
+//
+// Collection: mail
+// Document ID: {mailId} (auto-generated, Firebase Trigger Email Extension queue)
+// Fields:
+//   - to: list<string> (required, 1..5 valid email strings)
+//   - message: map (required, keys: ['subject', 'text'])
+//       - subject: string (required, 1..200 chars)
+//       - text: string (required, 1..5000 chars)
+//   - createdAt: string (required, ISO-8601 format, <= 40 chars)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 2048 &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() <= 40 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    function isValidRecipientList(recipients) {
+      return recipients is list &&
+        recipients.size() >= 1 &&
+        recipients.size() <= 5 &&
+        isValidEmail(recipients[0]) &&
+        (recipients.size() < 2 || isValidEmail(recipients[1])) &&
+        (recipients.size() < 3 || isValidEmail(recipients[2])) &&
+        (recipients.size() < 4 || isValidEmail(recipients[3])) &&
+        (recipients.size() < 5 || isValidEmail(recipients[4]));
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasOnlyAllowedFields([
+          'uid', 'name', 'email', 'role',
+          'emailVerified', 'photoUrl', 'fcmToken', 'lastLoginAt'
+        ]) &&
+        hasRequiredFields([
+          'uid', 'name', 'email', 'role', 'emailVerified', 'lastLoginAt'
+        ]) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        isValidEmail(data.email) &&
+        data.role is string && data.role.size() >= 1 && data.role.size() <= 64 &&
+        data.emailVerified is bool &&
+        (!('photoUrl' in data) || data.photoUrl == null || isValidUrl(data.photoUrl)) &&
+        (!('fcmToken' in data) || data.fcmToken == null ||
+          (data.fcmToken is string && data.fcmToken.size() <= 512)) &&
+        data.lastLoginAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return hasOnlyAllowedFields([
+          'title', 'body', 'type', 'isRead', 'recipientEmail', 'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'title', 'body', 'type', 'isRead', 'createdAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.body is string && data.body.size() <= 2000 &&
+        data.type in ['turnover_alert', 'auth_email', 'fcm_push', 'system'] &&
+        data.isRead is bool &&
+        (!('recipientEmail' in data) || data.recipientEmail == null ||
+          isValidEmail(data.recipientEmail)) &&
+        isValidDateString(data.createdAt);
+    }
+
+    function isValidRetentionLog(data) {
+      return hasOnlyAllowedFields([
+          'employeeName', 'department', 'actionType', 'note', 'createdBy', 'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'employeeName', 'department', 'actionType', 'note', 'createdBy', 'createdAt'
+        ]) &&
+        data.employeeName is string && data.employeeName.size() >= 1 && data.employeeName.size() <= 120 &&
+        data.department is string && data.department.size() >= 1 && data.department.size() <= 80 &&
+        data.actionType is string && data.actionType.size() >= 1 && data.actionType.size() <= 80 &&
+        data.note is string && data.note.size() >= 1 && data.note.size() <= 2000 &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 120 &&
+        isValidDateString(data.createdAt);
+    }
+
+    function isValidMail(data) {
+      return hasOnlyAllowedFields(['to', 'message', 'createdAt']) &&
+        hasRequiredFields(['to', 'message', 'createdAt']) &&
+        isValidRecipientList(data.to) &&
+        data.message is map &&
+        data.message.keys().hasOnly(['subject', 'text']) &&
+        data.message.keys().hasAll(['subject', 'text']) &&
+        data.message.subject is string &&
+        data.message.subject.size() >= 1 &&
+        data.message.subject.size() <= 200 &&
+        data.message.text is string &&
+        data.message.text.size() >= 1 &&
+        data.message.text.size() <= 5000 &&
+        isValidDateString(data.createdAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // User profiles (contains PII: email, fcmToken) — strictly owner-only.
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) &&
+        uidUnchanged() &&
+        request.resource.data.uid == uid &&
+        request.resource.data.role == 'HR Analytics Manager' &&
+        isValidUser(request.resource.data);
+      allow update: if isOwner(uid) &&
+        uidNotModified() &&
+        request.resource.data.uid == uid &&
+        areImmutableFieldsUnchanged(['uid', 'role']) &&
+        isValidUser(request.resource.data);
+      allow delete: if false;
+    }
+
+    // In-app notifications for authenticated HR users.
+    match /notifications/{notifId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.isRead == false &&
+        isValidNotification(request.resource.data);
+      allow update: if isAuthenticated() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']) &&
+        isValidNotification(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Immutable HR retention action logs.
+    match /retention_logs/{logId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        isValidRetentionLog(request.resource.data);
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Firebase Trigger Email Extension queue — write-only from authenticated clients.
+    match /mail/{mailId} {
+      allow read: if false;
+      allow create: if isAuthenticated() &&
+        isValidMail(request.resource.data);
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Default deny for all other paths.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
