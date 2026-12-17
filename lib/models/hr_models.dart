@@ -346,20 +346,47 @@ class PredictionResult {
 /// Titik data bulanan untuk grafik tren retensi vs turnover.
 class MonthlyTurnoverPoint {
   const MonthlyTurnoverPoint({
+    this.id = 0,
+    this.monthOrder = 0,
     required this.monthLabel,
     required this.turnoverRate,
     required this.retentionRate,
   });
 
+  final int id;
+  final int monthOrder;
   final String monthLabel;
   final double turnoverRate;
   final double retentionRate;
 
   factory MonthlyTurnoverPoint.fromJson(Map<String, dynamic> json) {
     return MonthlyTurnoverPoint(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      monthOrder: (json['monthOrder'] as num?)?.toInt() ?? 0,
       monthLabel: (json['monthLabel'] ?? '').toString(),
       turnoverRate: (json['turnoverRate'] as num?)?.toDouble() ?? 0.0,
       retentionRate: (json['retentionRate'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
+}
+
+/// Data Master Departemen dari tabel `departments` PostgreSQL.
+class DepartmentMaster {
+  const DepartmentMaster({
+    required this.id,
+    required this.name,
+    required this.description,
+  });
+
+  final int id;
+  final String name;
+  final String description;
+
+  factory DepartmentMaster.fromJson(Map<String, dynamic> json) {
+    return DepartmentMaster(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      name: (json['name'] ?? '').toString(),
+      description: (json['description'] ?? '').toString(),
     );
   }
 }

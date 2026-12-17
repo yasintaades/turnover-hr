@@ -15,7 +15,12 @@ public class AnalyticsController(DbConnectionFactory dbFactory) : ControllerBase
         await using var conn = dbFactory.CreateConnection();
 
         var trends = (await conn.QueryAsync<MonthlyTrendDto>("""
-            SELECT month_label AS MonthLabel, turnover_rate AS TurnoverRate, retention_rate AS RetentionRate
+            SELECT
+                id AS Id,
+                month_order AS MonthOrder,
+                month_label AS MonthLabel,
+                turnover_rate AS TurnoverRate,
+                retention_rate AS RetentionRate
             FROM monthly_turnover_trends
             ORDER BY month_order ASC;
             """)).ToList();

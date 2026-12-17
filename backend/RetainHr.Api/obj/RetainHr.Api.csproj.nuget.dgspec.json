@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\semester 7\\pemob\\uas\\backend\\RetainHr.Api\\RetainHr.Api.csproj": {}
+    "D:\\semester 7\\pemob\\uas\\backend\\RetainHR.API\\RetainHr.Api.csproj": {}
   },
   "projects": {
-    "D:\\semester 7\\pemob\\uas\\backend\\RetainHr.Api\\RetainHr.Api.csproj": {
+    "D:\\semester 7\\pemob\\uas\\backend\\RetainHR.API\\RetainHr.Api.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\semester 7\\pemob\\uas\\backend\\RetainHr.Api\\RetainHr.Api.csproj",
+        "projectUniqueName": "D:\\semester 7\\pemob\\uas\\backend\\RetainHR.API\\RetainHr.Api.csproj",
         "projectName": "RetainHr.Api",
-        "projectPath": "D:\\semester 7\\pemob\\uas\\backend\\RetainHr.Api\\RetainHr.Api.csproj",
+        "projectPath": "D:\\semester 7\\pemob\\uas\\backend\\RetainHR.API\\RetainHr.Api.csproj",
         "packagesPath": "C:\\Users\\ASUS\\.nuget\\packages\\",
-        "outputPath": "D:\\semester 7\\pemob\\uas\\backend\\RetainHr.Api\\obj\\",
+        "outputPath": "D:\\semester 7\\pemob\\uas\\backend\\RetainHR.API\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\ASUS\\AppData\\Roaming\\NuGet\\NuGet.Config"

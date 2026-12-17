@@ -217,3 +217,21 @@ INSERT INTO prediction_history (
     '{"id":"EMP-105","name":"Rizky Hidayat","role":"Mobile Developer","department":"Engineering","age":29,"monthlyIncome":12000000,"overTime":true,"jobSatisfaction":3,"environmentSatisfaction":3,"workLifeBalance":2,"yearsAtCompany":3,"yearsSinceLastPromotion":3,"distanceFromHome":15,"numCompaniesWorked":2,"jobLevel":2,"educationLevel":"S1","maritalStatus":"Menikah","businessTravel":"travelRarely","performanceRating":4}'::jsonb
 )
 ON CONFLICT (id) DO NOTHING;
+
+-- ============================================================================
+-- MODUL ADMIN: TABEL MASTER DEPARTEMEN (Tambahan untuk Kelola Data Master)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS departments (
+    id          SERIAL PRIMARY KEY,
+    name        VARCHAR(80) NOT NULL UNIQUE,
+    description VARCHAR(200) NOT NULL DEFAULT '',
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO departments (name, description) VALUES
+    ('Engineering', 'Pengembangan perangkat lunak, DevOps, dan QA'),
+    ('Sales', 'Penjualan produk, akuisisi klien, dan manajemen akun'),
+    ('Operations', 'Operasional harian, logistik, dan rantai pasok'),
+    ('Finance', 'Keuangan, akuntansi, pajak, dan kepatuhan'),
+    ('HR', 'Manajemen SDM, rekrutmen, dan retensi karyawan')
+ON CONFLICT (name) DO NOTHING;

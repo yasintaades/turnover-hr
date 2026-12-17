@@ -70,9 +70,18 @@ public class AppSettingsDto
 
 public class MonthlyTrendDto
 {
+    public int Id { get; set; }
+    public int MonthOrder { get; set; }
     public string MonthLabel { get; set; } = string.Empty;
     public double TurnoverRate { get; set; }
     public double RetentionRate { get; set; }
+}
+
+public class DepartmentDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
 }
 
 public class FeatureImportanceDto

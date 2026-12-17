@@ -230,15 +230,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Analitik Model Random Forest'), findsOneWidget);
 
-    // 6. Tab Profil & Dark Mode
+    // 6. Tab Profil, Modul Admin & Dark Mode
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
     expect(find.text('Profil & Pengaturan'), findsOneWidget);
-    expect(find.text('Firebase Auth, FCM & Firestore'), findsOneWidget);
+    expect(find.text('Modul Admin (Data Master & Transaksi)'), findsOneWidget);
 
     await tester.tap(find.text('Mode Gelap (Dark Mode)'));
     await tester.pumpAndSettle();
     expect(appState.isDarkMode, isTrue);
+
+    await tester.tap(find.text('Modul Admin (Data Master & Transaksi)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Modul Admin'), findsOneWidget);
+    expect(find.text('Master Karyawan'), findsOneWidget);
   });
 
   testWidgets('SplashScreen berpindah ke LoginScreen tanpa error',

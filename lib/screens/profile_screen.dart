@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import 'admin_screen.dart';
 import 'login_screen.dart';
 
 /// Halaman Profil HR Admin, Pengaturan Tema, Ambang Batas Risiko, & Koneksi .NET API.
@@ -106,6 +107,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Card(
             child: Column(
               children: [
+                ListTile(
+                  leading: Icon(
+                    Icons.admin_panel_settings_rounded,
+                    color: theme.colorScheme.primary,
+                  ),
+                  title: const Text(
+                    'Modul Admin (Data Master & Transaksi)',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Kelola Karyawan, Departemen, Riwayat Prediksi, & Tren Bulanan',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AdminScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1),
                 SwitchListTile(
                   secondary: Icon(
                     appState.isDarkMode

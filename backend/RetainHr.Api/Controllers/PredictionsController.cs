@@ -192,6 +192,17 @@ public class PredictionsController(
         return Ok(result);
     }
 
+    [HttpDelete("predictions/{id}")]
+    public async Task<IActionResult> DeletePrediction(string id)
+    {
+        await using var conn = dbFactory.CreateConnection();
+        var affected = await conn.ExecuteAsync(
+            "DELETE FROM prediction_history WHERE id = @Id;",
+            new { Id = id });
+        if (affected == 0) return NotFound(new { message = "Riwayat prediksi tidak ditemukan." });
+        return NoContent();
+    }
+
     private static async Task SaveHistoryRowAsync(Npgsql.NpgsqlConnection conn, PredictionResultDto result)
     {
         // Pastikan employee_id valid jika diisi (hindari pelanggaran FK untuk skenario simulasi)

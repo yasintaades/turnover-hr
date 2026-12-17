@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "vYOP80x0Rzo=",
+  "dgSpecHash": "XR90UFK7TZw=",
   "success": true,
-  "projectFilePath": "D:\\semester 7\\pemob\\uas\\backend\\RetainHr.Api\\RetainHr.Api.csproj",
+  "projectFilePath": "D:\\semester 7\\pemob\\uas\\backend\\RetainHR.API\\RetainHr.Api.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\ASUS\\.nuget\\packages\\dapper\\2.1.100\\dapper.2.1.100.nupkg.sha512",
     "C:\\Users\\ASUS\\.nuget\\packages\\microsoft.extensions.apidescription.server\\6.0.5\\microsoft.extensions.apidescription.server.6.0.5.nupkg.sha512",

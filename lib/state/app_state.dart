@@ -42,6 +42,7 @@ class AppState extends ChangeNotifier {
   String? _lastSyncMessage;
 
   List<Employee> _employees = <Employee>[];
+  List<DepartmentMaster> _departmentMasters = <DepartmentMaster>[];
   List<PredictionResult> _predictionHistory = <PredictionResult>[];
   List<MonthlyTurnoverPoint> _monthlyTrends = <MonthlyTurnoverPoint>[];
   List<FeatureImportanceItem> _featureImportances = <FeatureImportanceItem>[];
@@ -94,6 +95,8 @@ class AppState extends ChangeNotifier {
   double get highRiskThreshold => _highRiskThreshold;
   double get mediumRiskThreshold => _mediumRiskThreshold;
   List<Employee> get employees => List.unmodifiable(_employees);
+  List<DepartmentMaster> get departmentMasters =>
+      List.unmodifiable(_departmentMasters);
   List<PredictionResult> get predictionHistory =>
       List.unmodifiable(_predictionHistory);
   List<MonthlyTurnoverPoint> get monthlyTrends =>
@@ -103,13 +106,12 @@ class AppState extends ChangeNotifier {
   ModelMetadata get modelMetadata => _modelMetadata;
 
   List<String> get departments {
-    final unique = _employees
-        .map((e) => e.department.trim())
-        .where((d) => d.isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort();
-    return unique;
+    final unique = <String>{
+      ..._departmentMasters.map((d) => d.name.trim()),
+      ..._employees.map((e) => e.department.trim()),
+    }..removeWhere((d) => d.isEmpty);
+    final list = unique.toList()..sort();
+    return list;
   }
 
   String get retentionDeltaLabel {
@@ -337,11 +339,13 @@ class AppState extends ChangeNotifier {
         _apiService.fetchEmployees(),
         _apiService.fetchPredictionHistory(),
         _apiService.fetchDashboardAnalytics(),
+        _apiService.fetchDepartments().catchError((_) => <DepartmentMaster>[]),
       ]);
 
       _employees = results[0] as List<Employee>;
       _predictionHistory = results[1] as List<PredictionResult>;
       final analytics = results[2] as DashboardAnalyticsPayload;
+      _departmentMasters = results[3] as List<DepartmentMaster>;
 
       _monthlyTrends = analytics.monthlyTrends;
       _featureImportances = analytics.featureImportances;
@@ -492,6 +496,73 @@ class AppState extends ChangeNotifier {
       );
     }
     _isBackendConnected = true;
+    notifyListeners();
+  }
+
+  // ---------------------------------------------------------------------------
+  // MODUL ADMIN — CRUD DATA MASTER & DATA TRANSAKSI
+  // ---------------------------------------------------------------------------
+
+  Future<void> createEmployeeAsync(Employee employee) async {
+    final created = await _apiService.createEmployee(employee);
+    _employees.add(created);
+    notifyListeners();
+  }
+
+  Future<void> updateEmployeeAsync(Employee employee) async {
+    final updated = await _apiService.updateEmployee(employee);
+    final idx = _employees.indexWhere((e) => e.id == updated.id);
+    if (idx != -1) {
+      _employees[idx] = updated;
+    }
+    notifyListeners();
+  }
+
+  Future<void> deleteEmployeeAsync(String id) async {
+    await _apiService.deleteEmployee(id);
+    _employees.removeWhere((e) => e.id == id);
+    notifyListeners();
+  }
+
+  Future<void> createDepartmentAsync({
+    required String name,
+    required String description,
+  }) async {
+    final created = await _apiService.createDepartment(
+      name: name,
+      description: description,
+    );
+    _departmentMasters.add(created);
+    notifyListeners();
+  }
+
+  Future<void> deleteDepartmentAsync(int id) async {
+    await _apiService.deleteDepartment(id);
+    _departmentMasters.removeWhere((d) => d.id == id);
+    notifyListeners();
+  }
+
+  Future<void> deletePredictionAsync(String id) async {
+    await _apiService.deletePrediction(id);
+    _predictionHistory.removeWhere((p) => p.id == id);
+    notifyListeners();
+  }
+
+  Future<void> createTrendAsync({
+    required String monthLabel,
+    required double turnoverRate,
+  }) async {
+    final created = await _apiService.createTrend(
+      monthLabel: monthLabel,
+      turnoverRate: turnoverRate,
+    );
+    _monthlyTrends.add(created);
+    notifyListeners();
+  }
+
+  Future<void> deleteTrendAsync(int id) async {
+    await _apiService.deleteTrend(id);
+    _monthlyTrends.removeWhere((t) => t.id == id);
     notifyListeners();
   }
 

@@ -248,4 +248,130 @@ class RetainHrApiService {
       throw ApiHttpException(res.statusCode, 'Gagal menyimpan ambang batas.');
     }
   }
+
+  // ---------------------------------------------------------------------------
+  // MODUL ADMIN — CRUD DATA MASTER & DATA TRANSAKSI (.NET 8 API + POSTGRESQL)
+  // ---------------------------------------------------------------------------
+
+  Future<Employee> createEmployee(Employee employee) async {
+    final res = await http
+        .post(
+          _uri('/employees'),
+          headers: _headers,
+          body: jsonEncode(employee.toJson()),
+        )
+        .timeout(_timeout);
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw ApiHttpException(res.statusCode, 'Gagal menambah karyawan.');
+    }
+    return Employee.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+  }
+
+  Future<Employee> updateEmployee(Employee employee) async {
+    final res = await http
+        .put(
+          _uri('/employees/${employee.id}'),
+          headers: _headers,
+          body: jsonEncode(employee.toJson()),
+        )
+        .timeout(_timeout);
+    if (res.statusCode != 200) {
+      throw ApiHttpException(res.statusCode, 'Gagal memperbarui karyawan.');
+    }
+    return Employee.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+  }
+
+  Future<void> deleteEmployee(String id) async {
+    final res = await http
+        .delete(_uri('/employees/$id'), headers: _headers)
+        .timeout(_timeout);
+    if (res.statusCode != 200 && res.statusCode != 204) {
+      throw ApiHttpException(res.statusCode, 'Gagal menghapus karyawan.');
+    }
+  }
+
+  Future<List<DepartmentMaster>> fetchDepartments() async {
+    final res =
+        await http.get(_uri('/departments'), headers: _headers).timeout(_timeout);
+    if (res.statusCode != 200) {
+      throw ApiHttpException(res.statusCode, 'Gagal memuat master departemen.');
+    }
+    final list = jsonDecode(res.body) as List<dynamic>;
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(DepartmentMaster.fromJson)
+        .toList();
+  }
+
+  Future<DepartmentMaster> createDepartment({
+    required String name,
+    required String description,
+  }) async {
+    final res = await http
+        .post(
+          _uri('/departments'),
+          headers: _headers,
+          body: jsonEncode(<String, dynamic>{
+            'name': name,
+            'description': description,
+          }),
+        )
+        .timeout(_timeout);
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw ApiHttpException(res.statusCode, 'Gagal menambah departemen.');
+    }
+    return DepartmentMaster.fromJson(
+      jsonDecode(res.body) as Map<String, dynamic>,
+    );
+  }
+
+  Future<void> deleteDepartment(int id) async {
+    final res = await http
+        .delete(_uri('/departments/$id'), headers: _headers)
+        .timeout(_timeout);
+    if (res.statusCode != 200 && res.statusCode != 204) {
+      throw ApiHttpException(res.statusCode, 'Gagal menghapus departemen.');
+    }
+  }
+
+  Future<void> deletePrediction(String id) async {
+    final res = await http
+        .delete(_uri('/predictions/$id'), headers: _headers)
+        .timeout(_timeout);
+    if (res.statusCode != 200 && res.statusCode != 204) {
+      throw ApiHttpException(res.statusCode, 'Gagal menghapus riwayat prediksi.');
+    }
+  }
+
+  Future<MonthlyTurnoverPoint> createTrend({
+    required String monthLabel,
+    required double turnoverRate,
+  }) async {
+    final res = await http
+        .post(
+          _uri('/trends'),
+          headers: _headers,
+          body: jsonEncode(<String, dynamic>{
+            'monthLabel': monthLabel,
+            'turnoverRate': turnoverRate,
+            'retentionRate': (100.0 - turnoverRate).clamp(0.0, 100.0),
+          }),
+        )
+        .timeout(_timeout);
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw ApiHttpException(res.statusCode, 'Gagal menambah data tren bulanan.');
+    }
+    return MonthlyTurnoverPoint.fromJson(
+      jsonDecode(res.body) as Map<String, dynamic>,
+    );
+  }
+
+  Future<void> deleteTrend(int id) async {
+    final res = await http
+        .delete(_uri('/trends/$id'), headers: _headers)
+        .timeout(_timeout);
+    if (res.statusCode != 200 && res.statusCode != 204) {
+      throw ApiHttpException(res.statusCode, 'Gagal menghapus data tren.');
+    }
+  }
 }
